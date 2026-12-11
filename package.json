@@ -11,7 +11,10 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "rimraf dist && swc src -d dist && tsc --noEmit && tsc-alias",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
   },
   "dependencies": {
     "@prisma/orm-family-sql": "^8.0.0-rc.28",
@@ -39,6 +42,7 @@
     "@types/cors": "^2.8.x",
     "@types/express": "^5.x",
     "@types/hpp": "^0.2.x",
+    "@types/jest": "^30.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^1.4.x",
     "@types/node": "^22.x",
@@ -46,8 +50,10 @@
     "@typescript-eslint/eslint-plugin": "^8.x",
     "@typescript-eslint/parser": "^8.x",
     "eslint": "^9.x",
+    "jest": "^30.5.2",
     "prettier": "^3.x",
     "prisma": "^8.0.0-rc.43",
+    "ts-jest": "^29.4.15",
     "tsc-alias": "^1.x",
     "tsx": "^4.x",
     "typescript": "^5.x"
