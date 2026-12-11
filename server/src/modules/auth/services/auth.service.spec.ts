@@ -1,9 +1,8 @@
-
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 import { AuthService } from './auth.service';
-import { UserRepository } from '../../auth/repository/auth.repository';
+import { UserRepository } from '../repository/auth.repository';
 import { env } from '../../../config';
 
 import {
@@ -63,9 +62,7 @@ describe('AuthService - Unit Tests', () => {
     password: 'Password123!',
   };
 
-  const createRefreshToken = (
-    tokenUse: 'access' | 'refresh' = 'refresh',
-  ) =>
+  const createRefreshToken = (tokenUse: 'access' | 'refresh' = 'refresh') =>
     jwt.sign(
       {
         sub: mockUser.id,
@@ -83,8 +80,7 @@ describe('AuthService - Unit Tests', () => {
     authService = new AuthService();
 
     // Get the repository instance created inside AuthService
-    mockUserRepo = (UserRepository as unknown as jest.Mock)
-      .mock.results[0].value;
+    mockUserRepo = (UserRepository as unknown as jest.Mock).mock.results[0].value;
   });
 
   // ==========================================
@@ -103,14 +99,9 @@ describe('AuthService - Unit Tests', () => {
 
       const result = await authService.register(registerInput);
 
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
-        registerInput.email,
-      );
+      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(registerInput.email);
 
-      expect(bcrypt.hash).toHaveBeenCalledWith(
-        registerInput.password,
-        12,
-      );
+      expect(bcrypt.hash).toHaveBeenCalledWith(registerInput.password, 12);
 
       expect(mockUserRepo.create).toHaveBeenCalledWith({
         name: registerInput.name,
@@ -137,34 +128,24 @@ describe('AuthService - Unit Tests', () => {
     it('should throw ConflictException if email already exists', async () => {
       mockUserRepo.findByEmail.mockResolvedValue(mockUser);
 
-      await expect(
-        authService.register(registerInput),
-      ).rejects.toThrow(ConflictException);
+      await expect(authService.register(registerInput)).rejects.toThrow(ConflictException);
 
       expect(mockUserRepo.create).not.toHaveBeenCalled();
       expect(bcrypt.hash).not.toHaveBeenCalled();
     });
 
     it('should propagate database errors during registration', async () => {
-      mockUserRepo.findByEmail.mockRejectedValue(
-        new Error('Database unavailable'),
-      );
+      mockUserRepo.findByEmail.mockRejectedValue(new Error('Database unavailable'));
 
-      await expect(
-        authService.register(registerInput),
-      ).rejects.toThrow('Database unavailable');
+      await expect(authService.register(registerInput)).rejects.toThrow('Database unavailable');
     });
 
     it('should propagate password hashing errors', async () => {
       mockUserRepo.findByEmail.mockResolvedValue(null);
 
-      (bcrypt.hash as jest.Mock).mockRejectedValue(
-        new Error('Hashing failed'),
-      );
+      (bcrypt.hash as jest.Mock).mockRejectedValue(new Error('Hashing failed'));
 
-      await expect(
-        authService.register(registerInput),
-      ).rejects.toThrow('Hashing failed');
+      await expect(authService.register(registerInput)).rejects.toThrow('Hashing failed');
 
       expect(mockUserRepo.create).not.toHaveBeenCalled();
     });
@@ -174,13 +155,9 @@ describe('AuthService - Unit Tests', () => {
 
       (bcrypt.hash as jest.Mock).mockResolvedValue('hashed-password');
 
-      mockUserRepo.create.mockRejectedValue(
-        new Error('Database insert failed'),
-      );
+      mockUserRepo.create.mockRejectedValue(new Error('Database insert failed'));
 
-      await expect(
-        authService.register(registerInput),
-      ).rejects.toThrow('Database insert failed');
+      await expect(authService.register(registerInput)).rejects.toThrow('Database insert failed');
     });
 
     it('should propagate refresh token storage errors', async () => {
@@ -190,13 +167,11 @@ describe('AuthService - Unit Tests', () => {
 
       mockUserRepo.create.mockResolvedValue(mockUser);
 
-      mockUserRepo.updateRefreshToken.mockRejectedValue(
-        new Error('Refresh token storage failed'),
-      );
+      mockUserRepo.updateRefreshToken.mockRejectedValue(new Error('Refresh token storage failed'));
 
-      await expect(
-        authService.register(registerInput),
-      ).rejects.toThrow('Refresh token storage failed');
+      await expect(authService.register(registerInput)).rejects.toThrow(
+        'Refresh token storage failed',
+      );
     });
   });
 
@@ -214,14 +189,9 @@ describe('AuthService - Unit Tests', () => {
 
       const result = await authService.login(loginInput);
 
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
-        loginInput.email,
-      );
+      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(loginInput.email);
 
-      expect(bcrypt.compare).toHaveBeenCalledWith(
-        loginInput.password,
-        mockUser.passwordHash,
-      );
+      expect(bcrypt.compare).toHaveBeenCalledWith(loginInput.password, mockUser.passwordHash);
 
       expect(result).toHaveProperty('accessToken');
       expect(result).toHaveProperty('refreshToken');
@@ -237,9 +207,7 @@ describe('AuthService - Unit Tests', () => {
     it('should throw UnauthorizedException if user does not exist', async () => {
       mockUserRepo.findByEmail.mockResolvedValue(null);
 
-      await expect(
-        authService.login(loginInput),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.login(loginInput)).rejects.toThrow(UnauthorizedException);
 
       expect(bcrypt.compare).not.toHaveBeenCalled();
       expect(mockUserRepo.updateRefreshToken).not.toHaveBeenCalled();
@@ -250,33 +218,23 @@ describe('AuthService - Unit Tests', () => {
 
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
-      await expect(
-        authService.login(loginInput),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.login(loginInput)).rejects.toThrow(UnauthorizedException);
 
       expect(mockUserRepo.updateRefreshToken).not.toHaveBeenCalled();
     });
 
     it('should propagate database errors during login', async () => {
-      mockUserRepo.findByEmail.mockRejectedValue(
-        new Error('Database unavailable'),
-      );
+      mockUserRepo.findByEmail.mockRejectedValue(new Error('Database unavailable'));
 
-      await expect(
-        authService.login(loginInput),
-      ).rejects.toThrow('Database unavailable');
+      await expect(authService.login(loginInput)).rejects.toThrow('Database unavailable');
     });
 
     it('should propagate bcrypt comparison errors', async () => {
       mockUserRepo.findByEmail.mockResolvedValue(mockUser);
 
-      (bcrypt.compare as jest.Mock).mockRejectedValue(
-        new Error('Password comparison failed'),
-      );
+      (bcrypt.compare as jest.Mock).mockRejectedValue(new Error('Password comparison failed'));
 
-      await expect(
-        authService.login(loginInput),
-      ).rejects.toThrow('Password comparison failed');
+      await expect(authService.login(loginInput)).rejects.toThrow('Password comparison failed');
     });
   });
 
@@ -309,9 +267,9 @@ describe('AuthService - Unit Tests', () => {
     });
 
     it('should reject an invalid refresh token', async () => {
-      await expect(
-        authService.refreshToken('invalid-token'),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.refreshToken('invalid-token')).rejects.toThrow(
+        UnauthorizedException,
+      );
 
       expect(mockUserRepo.findById).not.toHaveBeenCalled();
     });
@@ -319,9 +277,7 @@ describe('AuthService - Unit Tests', () => {
     it('should reject an access token used as a refresh token', async () => {
       const accessToken = createRefreshToken('access');
 
-      await expect(
-        authService.refreshToken(accessToken),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.refreshToken(accessToken)).rejects.toThrow(UnauthorizedException);
 
       expect(mockUserRepo.findById).not.toHaveBeenCalled();
     });
@@ -331,9 +287,7 @@ describe('AuthService - Unit Tests', () => {
 
       mockUserRepo.findById.mockResolvedValue(null);
 
-      await expect(
-        authService.refreshToken(refreshToken),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.refreshToken(refreshToken)).rejects.toThrow(UnauthorizedException);
     });
 
     it('should reject if no refresh token is stored for the user', async () => {
@@ -344,9 +298,7 @@ describe('AuthService - Unit Tests', () => {
         refreshTokenHash: null,
       });
 
-      await expect(
-        authService.refreshToken(refreshToken),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.refreshToken(refreshToken)).rejects.toThrow(UnauthorizedException);
     });
 
     it('should reject if stored refresh token does not match', async () => {
@@ -358,9 +310,7 @@ describe('AuthService - Unit Tests', () => {
         refreshTokenExpiresAt: new Date(Date.now() + 3600000),
       });
 
-      await expect(
-        authService.refreshToken(refreshToken),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.refreshToken(refreshToken)).rejects.toThrow(UnauthorizedException);
     });
 
     it('should reject if stored refresh token has expired', async () => {
@@ -372,9 +322,7 @@ describe('AuthService - Unit Tests', () => {
         refreshTokenExpiresAt: new Date(Date.now() - 1000),
       });
 
-      await expect(
-        authService.refreshToken(refreshToken),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.refreshToken(refreshToken)).rejects.toThrow(UnauthorizedException);
     });
 
     it('should reject a refresh token without a stored expiry date', async () => {
@@ -386,9 +334,7 @@ describe('AuthService - Unit Tests', () => {
         refreshTokenExpiresAt: null,
       });
 
-      await expect(
-        authService.refreshToken(refreshToken),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.refreshToken(refreshToken)).rejects.toThrow(UnauthorizedException);
     });
 
     it('should propagate errors when saving rotated refresh token', async () => {
@@ -400,13 +346,9 @@ describe('AuthService - Unit Tests', () => {
         refreshTokenExpiresAt: new Date(Date.now() + 3600000),
       });
 
-      mockUserRepo.updateRefreshToken.mockRejectedValue(
-        new Error('Token update failed'),
-      );
+      mockUserRepo.updateRefreshToken.mockRejectedValue(new Error('Token update failed'));
 
-      await expect(
-        authService.refreshToken(refreshToken),
-      ).rejects.toThrow('Token update failed');
+      await expect(authService.refreshToken(refreshToken)).rejects.toThrow('Token update failed');
     });
   });
 
@@ -420,21 +362,15 @@ describe('AuthService - Unit Tests', () => {
 
       await authService.logout(mockUser.id);
 
-      expect(mockUserRepo.clearRefreshToken).toHaveBeenCalledWith(
-        mockUser.id,
-      );
+      expect(mockUserRepo.clearRefreshToken).toHaveBeenCalledWith(mockUser.id);
 
       expect(mockUserRepo.clearRefreshToken).toHaveBeenCalledTimes(1);
     });
 
     it('should propagate database errors during logout', async () => {
-      mockUserRepo.clearRefreshToken.mockRejectedValue(
-        new Error('Database unavailable'),
-      );
+      mockUserRepo.clearRefreshToken.mockRejectedValue(new Error('Database unavailable'));
 
-      await expect(
-        authService.logout(mockUser.id),
-      ).rejects.toThrow('Database unavailable');
+      await expect(authService.logout(mockUser.id)).rejects.toThrow('Database unavailable');
     });
   });
 });

@@ -18,14 +18,6 @@ declare global {
   namespace Express {
     interface Request {
       authUser?: AuthUser;
-
-      listQuery?: {
-        pageNo: number;
-        limit: number;
-        all: boolean;
-        sortBy: string;
-        sortOrder: 'ASC' | 'DESC';
-      };
     }
   }
 }

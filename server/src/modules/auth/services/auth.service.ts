@@ -21,7 +21,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { env } from '../../../config';
-import { UserRepository } from '../../auth/repository/auth.repository';
+import { UserRepository } from '../repository/auth.repository';
 import {
   UnauthorizedException,
   ConflictException,
