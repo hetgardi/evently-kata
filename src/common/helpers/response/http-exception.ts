@@ -21,7 +21,7 @@ export class HttpException extends Error {
     super(message);
     this.statusCode = statusCode;
     this.isOperational = true;
-    Object.setPrototypeOf(this, HttpException.prototype);
+    Object.setPrototypeOf(this, new.target.prototype);
     Error.captureStackTrace(this, this.constructor);
   }
 }
