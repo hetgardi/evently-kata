@@ -268,3 +268,53 @@ describe('update()', () => {
     );
   });
 });
+
+describe('delete()', () => {
+  const eventId = 'event-123';
+
+  const existingEvent = {
+    id: eventId,
+    code: 'TECH-2027-001',
+    name: 'Tech Conference 2027',
+    venue: 'Ahmedabad Convention Centre',
+    category: 'CONFERENCE',
+    startsAt: new Date('2027-03-20T10:00:00.000Z'),
+    price: 1499,
+    seatsAvailable: 250,
+  };
+
+  beforeEach(() => {
+    mockEventRepo.findById.mockResolvedValue(existingEvent);
+    mockEventRepo.delete.mockResolvedValue(existingEvent);
+  });
+
+  it('should delete an existing event successfully', async () => {
+    const result = await eventService.delete(eventId);
+
+    expect(mockEventRepo.findById).toHaveBeenCalledWith(eventId);
+    expect(mockEventRepo.delete).toHaveBeenCalledWith(eventId);
+    expect(result).toEqual(existingEvent);
+  });
+
+  it('should throw NotFoundException when event does not exist', async () => {
+    mockEventRepo.findById.mockResolvedValue(null);
+
+    await expect(eventService.delete(eventId)).rejects.toThrow(NotFoundException);
+
+    expect(mockEventRepo.delete).not.toHaveBeenCalled();
+  });
+
+  it('should propagate repository delete errors', async () => {
+    mockEventRepo.delete.mockRejectedValue(new Error('Database delete failed'));
+
+    await expect(eventService.delete(eventId)).rejects.toThrow('Database delete failed');
+  });
+
+  it('should propagate errors from event lookup', async () => {
+    mockEventRepo.findById.mockRejectedValue(new Error('Database lookup failed'));
+
+    await expect(eventService.delete(eventId)).rejects.toThrow('Database lookup failed');
+
+    expect(mockEventRepo.delete).not.toHaveBeenCalled();
+  });
+});
