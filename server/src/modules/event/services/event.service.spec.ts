@@ -114,3 +114,51 @@ describe('EventService - Unit Tests', () => {
     });
   });
 });
+
+describe('search()', () => {
+  const searchFilters = {
+    query: 'tech',
+    category: 'CONFERENCE' as const,
+    page: 1,
+    limit: 10,
+  };
+
+  const mockSearchResults = [
+    {
+      id: 'event-123',
+      code: 'TECH-2027-001',
+      name: 'Tech Conference 2027',
+      venue: 'Ahmedabad Convention Centre',
+      category: 'CONFERENCE',
+      startsAt: new Date('2027-03-20T10:00:00.000Z'),
+      price: 1499,
+      seatsAvailable: 250,
+    },
+  ];
+
+  it('should return events matching the search filters', async () => {
+    mockEventRepo.search.mockResolvedValue(mockSearchResults);
+
+    const result = await eventService.search(searchFilters);
+
+    expect(mockEventRepo.search).toHaveBeenCalledWith(searchFilters);
+    expect(result).toEqual(mockSearchResults);
+  });
+
+  it('should return an empty array when no events match', async () => {
+    mockEventRepo.search.mockResolvedValue([]);
+
+    const result = await eventService.search(searchFilters);
+
+    expect(result).toEqual([]);
+    expect(mockEventRepo.search).toHaveBeenCalledWith(searchFilters);
+  });
+
+  it('should propagate repository errors', async () => {
+    const error = new Error('Database connection failed');
+
+    mockEventRepo.search.mockRejectedValue(error);
+
+    await expect(eventService.search(searchFilters)).rejects.toThrow('Database connection failed');
+  });
+});
