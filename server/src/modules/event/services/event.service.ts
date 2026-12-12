@@ -46,4 +46,17 @@ export class EventService {
     });
   }
 
+  async findAll(page: number, limit: number) {
+    return this.eventRepo.findUpcoming(page, limit);
+  }
+
+  async findById(id: string) {
+    const event = await this.eventRepo.findById(id);
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    return event;
+  }
 }
