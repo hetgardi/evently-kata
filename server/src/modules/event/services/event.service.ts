@@ -61,6 +61,8 @@ export class EventService {
   }
 
   async search(filters: SearchEventsInput) {
-    return this.eventRepo.search(filters);
+    const events = await this.eventRepo.search(filters);
+
+    return events;
   }
 }
