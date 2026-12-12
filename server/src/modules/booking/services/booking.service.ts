@@ -19,7 +19,18 @@ export class BookingService {
   async create(data: CreateBookingInput) {
     const result = await this.bookingRepo.create(data);
 
-        return result.data;
+    switch (result.type) {
+      case 'EVENT_NOT_FOUND':
+        throw new NotFoundException('Event not found');
 
+      case 'EVENT_STARTED':
+        throw new BadRequestException('This event has already started');
+
+      case 'INSUFFICIENT_SEATS':
+        throw new BadRequestException('Not enough seats available');
+
+      case 'SUCCESS':
+        return result.data;
+    }
   }
 }
