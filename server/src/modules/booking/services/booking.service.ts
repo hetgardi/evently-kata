@@ -40,6 +40,23 @@ export class BookingService {
 
   async cancel(bookingId: string, userId: string) {
     const result = await this.bookingRepo.cancel(bookingId, userId);
+
+    switch (result.type) {
+      case 'BOOKING_NOT_FOUND':
+      case 'EVENT_NOT_FOUND':
+        throw new NotFoundException('Booking not found');
+
+      case 'NOT_OWNER':
+        throw new ForbiddenException('You are not authorized to cancel this booking');
+
+      case 'ALREADY_CANCELLED':
+        throw new BadRequestException('Booking is already cancelled');
+
+      case 'EVENT_STARTED':
+        throw new BadRequestException('Booking cannot be cancelled after the event starts');
+
+      case 'SUCCESS':
         return result.data;
+    }
   }
 }
