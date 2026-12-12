@@ -98,4 +98,10 @@ export class EventService {
 
     await this.eventRepo.softDelete(id);
   }
+
+  async addSeats(id: string, seats: number) {
+    const event = await this.eventRepo.addSeats(id, seats);
+
+    return event;
+  }
 }
