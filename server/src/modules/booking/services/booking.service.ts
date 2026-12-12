@@ -18,6 +18,7 @@ export class BookingService {
 
   async create(data: CreateBookingInput) {
     const result = await this.bookingRepo.create(data);
+
         return result.data;
 
   }

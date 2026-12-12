@@ -1,0 +1,97 @@
+import { BookingService } from './booking.service';
+import { BookingRepository } from '../repository/booking.repository';
+
+jest.mock('../repository/booking.repository', () => ({
+  BookingRepository: jest.fn().mockImplementation(() => ({
+    create: jest.fn(),
+    findByUserId: jest.fn(),
+    cancel: jest.fn(),
+  })),
+}));
+
+describe('BookingService', () => {
+  let bookingService: BookingService;
+
+  let mockBookingRepo: {
+    create: jest.Mock;
+    findByUserId: jest.Mock;
+    cancel: jest.Mock;
+  };
+
+  const bookingInput = {
+    userId: 'user-123',
+    eventId: 'event-123',
+    tickets: 2,
+  };
+
+  const mockBooking = {
+    id: 'booking-123',
+    userId: 'user-123',
+    eventId: 'event-123',
+    tickets: 2,
+    totalPrice: '2998.00',
+    status: 'CONFIRMED',
+    bookedAt: new Date('2026-12-13T10:00:00.000Z'),
+    cancelledAt: null,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    bookingService = new BookingService();
+
+    const instances = (BookingRepository as unknown as jest.Mock).mock.results;
+
+    mockBookingRepo = instances[instances.length - 1].value;
+  });
+
+  describe('create()', () => {
+    it('should create a booking successfully', async () => {
+      mockBookingRepo.create.mockResolvedValue({
+        type: 'SUCCESS',
+        data: mockBooking,
+      });
+
+      const result = await bookingService.create(bookingInput);
+
+      expect(mockBookingRepo.create).toHaveBeenCalledWith(bookingInput);
+      expect(result).toEqual(mockBooking);
+    });
+
+    it('should throw NotFoundException when event does not exist', async () => {
+      mockBookingRepo.create.mockResolvedValue({
+        type: 'EVENT_NOT_FOUND',
+      });
+
+      await expect(bookingService.create(bookingInput)).rejects.toThrow('Event not found');
+    });
+
+    it('should throw BadRequestException when event has already started', async () => {
+      mockBookingRepo.create.mockResolvedValue({
+        type: 'EVENT_STARTED',
+      });
+
+      await expect(bookingService.create(bookingInput)).rejects.toThrow(
+        'This event has already started',
+      );
+    });
+
+    it('should throw BadRequestException when insufficient seats are available', async () => {
+      mockBookingRepo.create.mockResolvedValue({
+        type: 'INSUFFICIENT_SEATS',
+      });
+
+      await expect(bookingService.create(bookingInput)).rejects.toThrow(
+        'Not enough seats available',
+      );
+    });
+
+    it('should propagate repository errors', async () => {
+      mockBookingRepo.create.mockRejectedValue(new Error('Database transaction failed'));
+
+      await expect(bookingService.create(bookingInput)).rejects.toThrow(
+        'Database transaction failed',
+      );
+    });
+  });
+});
