@@ -1,0 +1,49 @@
+/**
+ * modules/event/services/event.service.ts — Event Service
+ *
+ * Handles event business logic and delegates database operations
+ * to EventRepository.
+ */
+
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '../../../common/helpers/response/http-exception';
+
+import { EventRepository } from '../repository/event.repository';
+import { CreateEventInput, SearchEventsInput, UpdateEventInput } from '../types/event.types';
+
+export class EventService {
+  private eventRepo = new EventRepository();
+
+  private validateEventStartDate(startsAt: Date | string) {
+    const startDate = new Date(startsAt);
+
+    if (Number.isNaN(startDate.getTime())) {
+      throw new BadRequestException('Invalid event start date');
+    }
+
+    if (startDate <= new Date()) {
+      throw new BadRequestException('Event start date must be in the future');
+    }
+  }
+
+  async create(data: CreateEventInput) {
+    const code = data.code.trim().toUpperCase();
+
+    this.validateEventStartDate(data.startsAt);
+
+    const existingEvent = await this.eventRepo.findByCode(code);
+
+    if (existingEvent) {
+      throw new ConflictException('An event with this code already exists');
+    }
+
+    return this.eventRepo.create({
+      ...data,
+      code,
+    });
+  }
+
+}
