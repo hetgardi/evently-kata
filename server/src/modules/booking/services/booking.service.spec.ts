@@ -146,3 +146,85 @@ describe('findMyBookings()', () => {
     ).rejects.toThrow('Database query failed');
   });
 });
+
+
+describe('cancel()', () => {
+  const bookingId = 'booking-123';
+  const userId = 'user-123';
+
+  const mockCancelledBooking = {
+    id: bookingId,
+    userId,
+    eventId: 'event-123',
+    tickets: 2,
+    totalPrice: '2998.00',
+    status: 'CANCELLED',
+    cancelledAt: new Date('2026-12-13T10:00:00.000Z'),
+  };
+
+  it('should cancel a booking successfully', async () => {
+    mockBookingRepo.cancel.mockResolvedValue({
+      type: 'SUCCESS',
+      data: mockCancelledBooking,
+    });
+
+    const result = await bookingService.cancel(bookingId, userId);
+
+    expect(mockBookingRepo.cancel).toHaveBeenCalledWith(bookingId, userId);
+    expect(result).toEqual(mockCancelledBooking);
+  });
+
+  it('should throw NotFoundException when booking does not exist', async () => {
+    mockBookingRepo.cancel.mockResolvedValue({
+      type: 'BOOKING_NOT_FOUND',
+    });
+
+    await expect(bookingService.cancel(bookingId, userId)).rejects.toThrow('Booking not found');
+  });
+
+  it('should throw NotFoundException when associated event does not exist', async () => {
+    mockBookingRepo.cancel.mockResolvedValue({
+      type: 'EVENT_NOT_FOUND',
+    });
+
+    await expect(bookingService.cancel(bookingId, userId)).rejects.toThrow('Booking not found');
+  });
+
+  it('should throw ForbiddenException when user is not the booking owner', async () => {
+    mockBookingRepo.cancel.mockResolvedValue({
+      type: 'NOT_OWNER',
+    });
+
+    await expect(bookingService.cancel(bookingId, userId)).rejects.toThrow(
+      'You are not authorized to cancel this booking',
+    );
+  });
+
+  it('should throw BadRequestException when booking is already cancelled', async () => {
+    mockBookingRepo.cancel.mockResolvedValue({
+      type: 'ALREADY_CANCELLED',
+    });
+
+    await expect(bookingService.cancel(bookingId, userId)).rejects.toThrow(
+      'Booking is already cancelled',
+    );
+  });
+
+  it('should throw BadRequestException when event has already started', async () => {
+    mockBookingRepo.cancel.mockResolvedValue({
+      type: 'EVENT_STARTED',
+    });
+
+    await expect(bookingService.cancel(bookingId, userId)).rejects.toThrow(
+      'Booking cannot be cancelled after the event starts',
+    );
+  });
+
+  it('should propagate repository errors', async () => {
+    mockBookingRepo.cancel.mockRejectedValue(new Error('Database transaction failed'));
+
+    await expect(bookingService.cancel(bookingId, userId)).rejects.toThrow(
+      'Database transaction failed',
+    );
+  });
+});
