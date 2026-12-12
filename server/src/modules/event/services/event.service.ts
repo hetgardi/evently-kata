@@ -67,6 +67,29 @@ export class EventService {
   }
 
   async update(id: string, data: UpdateEventInput) {
+    const event = await this.findById(id);
+
+    if (data.startsAt !== undefined) {
+      this.validateEventStartDate(data.startsAt);
+    }
+
+    if (data.code !== undefined) {
+      const code = data.code.trim().toUpperCase();
+
+      if (code !== event.code) {
+        const existingEvent = await this.eventRepo.findByCode(code);
+
+        if (existingEvent) {
+          throw new ConflictException('An event with this code already exists');
+        }
+      }
+
+      data = {
+        ...data,
+        code,
+      };
+    }
+
     return this.eventRepo.update(id, data);
   }
 }
