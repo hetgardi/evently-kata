@@ -318,3 +318,40 @@ describe('delete()', () => {
     expect(mockEventRepo.delete).not.toHaveBeenCalled();
   });
 });
+
+describe('addSeats()', () => {
+  const eventId = 'event-123';
+  const seats = 50;
+
+  const updatedEvent = {
+    id: eventId,
+    code: 'TECH-2027-001',
+    name: 'Tech Conference 2027',
+    venue: 'Ahmedabad Convention Centre',
+    category: 'CONFERENCE',
+    startsAt: new Date('2027-03-20T10:00:00.000Z'),
+    price: 1499,
+    seatsAvailable: 300,
+  };
+
+  it('should add seats to an existing event successfully', async () => {
+    mockEventRepo.addSeats.mockResolvedValue(updatedEvent);
+
+    const result = await eventService.addSeats(eventId, seats);
+
+    expect(mockEventRepo.addSeats).toHaveBeenCalledWith(eventId, seats);
+    expect(result).toEqual(updatedEvent);
+  });
+
+  it('should throw NotFoundException when event does not exist', async () => {
+    mockEventRepo.addSeats.mockResolvedValue(null);
+
+    await expect(eventService.addSeats(eventId, seats)).rejects.toThrow(NotFoundException);
+  });
+
+  it('should propagate repository errors', async () => {
+    mockEventRepo.addSeats.mockRejectedValue(new Error('Database update failed'));
+
+    await expect(eventService.addSeats(eventId, seats)).rejects.toThrow('Database update failed');
+  });
+});
