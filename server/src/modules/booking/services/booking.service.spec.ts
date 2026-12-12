@@ -95,3 +95,54 @@ describe('BookingService', () => {
     });
   });
 });
+
+describe('findMyBookings()', () => {
+  const userId = 'user-123';
+
+  const mockBookings = [
+    {
+      id: 'booking-123',
+      userId,
+      eventId: 'event-123',
+      tickets: 2,
+      totalPrice: '2998.00',
+      status: 'CONFIRMED',
+    },
+    {
+      id: 'booking-456',
+      userId,
+      eventId: 'event-456',
+      tickets: 1,
+      totalPrice: '999.00',
+      status: 'CANCELLED',
+    },
+  ];
+
+  it('should return all bookings belonging to the user', async () => {
+    mockBookingRepo.findByUserId.mockResolvedValue(mockBookings);
+
+    const result = await bookingService.findMyBookings(userId);
+
+    expect(mockBookingRepo.findByUserId).toHaveBeenCalledWith(userId);
+    expect(result).toEqual(mockBookings);
+  });
+
+  it('should return an empty array when the user has no bookings', async () => {
+    mockBookingRepo.findByUserId.mockResolvedValue([]);
+
+    const result = await bookingService.findMyBookings(userId);
+
+    expect(result).toEqual([]);
+    expect(mockBookingRepo.findByUserId).toHaveBeenCalledWith(userId);
+  });
+
+  it('should propagate repository errors', async () => {
+    mockBookingRepo.findByUserId.mockRejectedValue(
+      new Error('Database query failed'),
+    );
+
+    await expect(
+      bookingService.findMyBookings(userId),
+    ).rejects.toThrow('Database query failed');
+  });
+});

@@ -33,4 +33,8 @@ export class BookingService {
         return result.data;
     }
   }
+
+  async findMyBookings(userId: string) {
+    return this.bookingRepo.findByUserId(userId);
+  }
 }
