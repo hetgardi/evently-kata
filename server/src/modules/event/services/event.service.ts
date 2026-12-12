@@ -92,4 +92,10 @@ export class EventService {
 
     return this.eventRepo.update(id, data);
   }
+
+  async delete(id: string) {
+    await this.findById(id);
+
+    await this.eventRepo.softDelete(id);
+  }
 }
