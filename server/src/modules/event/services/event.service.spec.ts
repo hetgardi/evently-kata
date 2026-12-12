@@ -8,7 +8,9 @@ jest.mock('../repository/event.repository', () => ({
     findByCode: jest.fn(),
     create: jest.fn(),
   })),
+  
 }));
+
 
 describe('EventService - Unit Tests', () => {
   let eventService: EventService;
@@ -160,5 +162,109 @@ describe('search()', () => {
     mockEventRepo.search.mockRejectedValue(error);
 
     await expect(eventService.search(searchFilters)).rejects.toThrow('Database connection failed');
+  });
+});
+
+describe('update()', () => {
+  const eventId = 'event-123';
+
+  const existingEvent = {
+    id: eventId,
+    code: 'TECH-2027-001',
+    name: 'Tech Conference 2027',
+    venue: 'Ahmedabad Convention Centre',
+    category: 'CONFERENCE',
+    startsAt: new Date('2027-03-20T10:00:00.000Z'),
+    price: 1499,
+    seatsAvailable: 250,
+  };
+
+  beforeEach(() => {
+    mockEventRepo.findById.mockResolvedValue(existingEvent);
+    mockEventRepo.findByCode.mockResolvedValue(null);
+    mockEventRepo.update.mockResolvedValue({
+      ...existingEvent,
+      name: 'Updated Tech Conference',
+    });
+  });
+
+  it('should update an event successfully', async () => {
+    const updateData = {
+      name: 'Updated Tech Conference',
+    };
+
+    const result = await eventService.update(eventId, updateData);
+
+    expect(mockEventRepo.findById).toHaveBeenCalledWith(eventId);
+    expect(mockEventRepo.update).toHaveBeenCalledWith(eventId, updateData);
+    expect(result.name).toBe('Updated Tech Conference');
+  });
+
+  it('should reject updating an event with a past start date', async () => {
+    const updateData = {
+      startsAt: new Date('2020-01-01T10:00:00.000Z'),
+    };
+
+    await expect(eventService.update(eventId, updateData)).rejects.toThrow();
+
+    expect(mockEventRepo.update).not.toHaveBeenCalled();
+  });
+
+  it('should normalize event code to uppercase and trim whitespace', async () => {
+    const updateData = {
+      code: '  tech-2028-001  ',
+    };
+
+    await eventService.update(eventId, updateData);
+
+    expect(mockEventRepo.findByCode).toHaveBeenCalledWith('TECH-2028-001');
+
+    expect(mockEventRepo.update).toHaveBeenCalledWith(eventId, {
+      code: 'TECH-2028-001',
+    });
+  });
+
+  it('should throw ConflictException if the new event code already exists', async () => {
+    mockEventRepo.findByCode.mockResolvedValue({
+      id: 'another-event',
+      code: 'TECH-2028-001',
+    });
+
+    const updateData = {
+      code: 'TECH-2028-001',
+    };
+
+    await expect(eventService.update(eventId, updateData)).rejects.toThrow(ConflictException);
+
+    expect(mockEventRepo.update).not.toHaveBeenCalled();
+  });
+
+  it('should not check for duplicate code when the code is unchanged', async () => {
+    const updateData = {
+      code: existingEvent.code,
+    };
+
+    await eventService.update(eventId, updateData);
+
+    expect(mockEventRepo.findByCode).not.toHaveBeenCalled();
+    expect(mockEventRepo.update).toHaveBeenCalledWith(eventId, updateData);
+  });
+
+  it('should reject updating an event that does not exist', async () => {
+    mockEventRepo.findById.mockResolvedValue(null);
+
+    await expect(eventService.update(eventId, { name: 'Updated Event' })).rejects.toThrow(
+      NotFoundException,
+    );
+
+    expect(mockEventRepo.update).not.toHaveBeenCalled();
+  });
+
+  it('should propagate repository update errors', async () => {
+    mockEventRepo.update.mockRejectedValue(new Error('Database update failed'));
+
+    await expect(eventService.update(eventId, { name: 'Updated Event' })).rejects.toThrow(
+      'Database update failed',
+    );
   });
 });

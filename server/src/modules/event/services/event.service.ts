@@ -65,4 +65,8 @@ export class EventService {
 
     return events;
   }
+
+  async update(id: string, data: UpdateEventInput) {
+    return this.eventRepo.update(id, data);
+  }
 }
