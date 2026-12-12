@@ -102,6 +102,10 @@ export class EventService {
   async addSeats(id: string, seats: number) {
     const event = await this.eventRepo.addSeats(id, seats);
 
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
     return event;
   }
 }
