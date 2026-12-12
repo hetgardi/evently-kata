@@ -37,4 +37,9 @@ export class BookingService {
   async findMyBookings(userId: string) {
     return this.bookingRepo.findByUserId(userId);
   }
+
+  async cancel(bookingId: string, userId: string) {
+    const result = await this.bookingRepo.cancel(bookingId, userId);
+        return result.data;
+  }
 }
