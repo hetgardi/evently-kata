@@ -240,7 +240,6 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the test results available at the tim
 
 ## My AI Usage
 
-The Incubyte assessment asks candidates to disclose AI assistance and preserve the relevant chat history in a `prompts/` directory.
+I used AI tools as assistants throughout the assessment to help with problem-solving, understanding requirements, discussing implementation approaches, debugging, and improving code and documentation.
 
-- **ChatGPT:** Used as an AI assistant during the assessment workflow. Record the specific tasks for which it was used here (for example, discussing edge cases, reviewing test scenarios, debugging, or improving documentation) and retain the corresponding original chat export in `prompts/`.
-- **Other tools:** Add every other AI tool actually used and describe its contribution. Remove tools that were not used.
+I have included the exported ChatGPT conversations and relevant AI interaction history in the [`prompts/`](./prompts/) directory for complete transparency.
