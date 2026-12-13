@@ -12,9 +12,9 @@
     "dev": "tsx watch src/server.ts",
     "build": "rimraf dist && swc src -d dist && tsc --noEmit && tsc-alias",
     "start": "node dist/server.js",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@prisma/orm-family-sql": "^8.0.0-rc.28",
@@ -49,6 +49,7 @@
     "@types/swagger-ui-express": "^4.x",
     "@typescript-eslint/eslint-plugin": "^8.x",
     "@typescript-eslint/parser": "^8.x",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.x",
     "jest": "^30.5.2",
     "prettier": "^3.x",
@@ -56,6 +57,7 @@
     "ts-jest": "^29.4.15",
     "tsc-alias": "^1.x",
     "tsx": "^4.x",
-    "typescript": "^5.x"
+    "typescript": "^5.x",
+    "vitest": "^5.1.2"
   }
 }
