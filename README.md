@@ -91,8 +91,8 @@ evently/
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_PUBLIC_REPOSITORY_URL>
-cd <YOUR_REPOSITORY_DIRECTORY>
+git clone <https://github.com/hetgardi/evently-kata.git>
+cd <https://github.com/hetgardi/evently-kata.git>
 ```
 
 ### 2. Configure the backend
